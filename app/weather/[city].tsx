@@ -15,12 +15,8 @@ export default function WeatherScreen() {
   const params = useLocalSearchParams<{ city: string }>();
   const name = (Array.isArray(params.city) ? params.city[0] : params.city) ?? '';
 
-  const { data, isPending, isError, error, refetch, isRefetching, fetchStatus } = useCityWeather(name);
+  const { data, isPending, isError, error, refetch, isRefetching } = useCityWeather(name);
   const { add } = useRecentSearches();
-
-  // In a browser that is offline TanStack Query pauses the request instead of failing it,
-  // so a paused first request is shown as a network error (with Retry), not as endless loading.
-  const offline = isPending && fetchStatus === 'paused';
 
   // Only a city that was found is saved, under the name Open-Meteo gives it.
   useEffect(() => {
@@ -33,7 +29,7 @@ export default function WeatherScreen() {
   }
 
   let content;
-  if (isPending && !offline) {
+  if (isPending) {
     content = (
       <View style={styles.center}>
         <ActivityIndicator size="large" color={theme.colors.primary} />
